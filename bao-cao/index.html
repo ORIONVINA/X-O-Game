@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Báo cáo XO Game</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Trang báo cáo cho team brand. Bố cục: bộ lọc thời gian, các con số chính, rồi 5 phần theo đúng thứ tự câu hỏi cần trả lời. */
+:root{
+  --bg:#050918; --card:#0c1334; --line:#232f68; --ink:#eef3ff; --muted:#9db0de;
+  --x:#2f9bff; --o:#ff8a1e; --gold:#ffd42e; --ok:#3ddc97; --warn:#ffb020;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font)}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:24px;font-weight:800}
+h2{font-size:19px;font-weight:800}
+h3{font-size:14px;font-weight:600;color:var(--muted)}
+p{margin:0}
+[hidden]{display:none!important}
+button,input{font:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.top .sub{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.off{background:var(--warn);box-shadow:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.chip.ghost{color:var(--muted)}
+input[type=date]{background:var(--card);border:1.5px solid var(--line);border-radius:10px;color:var(--ink);padding:6px 10px;color-scheme:dark}
+input[type=password]{background:var(--card);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);padding:12px 14px;width:100%;font-size:16px}
+.banner{border:1.5px solid var(--warn);color:var(--warn);border-radius:12px;padding:9px 14px;font-weight:600;font-size:13px}
+.login{max-width:380px;margin:12vh auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.login .go{border:0;border-radius:12px;padding:12px;background:var(--gold);color:#2a1a00;font-weight:800;cursor:pointer;font-size:16px}
+.err{color:#ff7a7a;font-size:14px;min-height:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi span{color:var(--muted);font-size:13px}
+.kpi small{color:var(--muted);font-size:12px}
+section{display:flex;flex-direction:column;gap:12px}
+section>p.q{color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.rows{display:flex;flex-direction:column;gap:9px}
+.row{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.row .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows.wide .row{grid-template-columns:minmax(120px,48%) 1fr auto}
+.rows.wide .row .l{white-space:normal;line-height:1.3}
+.row .t{height:14px;background:#141d4a;border-radius:99px;position:relative;overflow:hidden}
+.row .t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--x),#7fd0ff)}
+.row .t em{position:absolute;top:0;bottom:0;background:rgba(255,212,46,.35);border-left:2px solid var(--gold);border-right:2px solid var(--gold)}
+.row .v{font-variant-numeric:tabular-nums;font-weight:600;min-width:46px;text-align:right}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table.mx{border-collapse:separate;border-spacing:4px;width:100%}
+.mx th{font-size:12.5px;font-weight:600;color:var(--muted);padding:4px 6px;text-align:center}
+.mx th.l{text-align:left}
+.mx td{text-align:center;border-radius:10px;padding:12px 6px;font-variant-numeric:tabular-nums;background:#101845;min-width:70px}
+.mx td b{display:block;font-size:18px}
+.mx td span{font-size:11.5px;color:var(--muted)}
+.mx td.top{outline:2.5px solid var(--gold);outline-offset:-1px}
+.mx td.tot{background:transparent;color:var(--muted)}
+.insight{background:rgba(255,212,46,.1);border:1px solid rgba(255,212,46,.45);border-radius:12px;padding:11px 14px;font-weight:600}
+.rate{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.rate .big{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.rate.x .big{color:var(--x)} .rate.o .big{color:var(--o)}
+.rate .big small{font-size:16px;color:var(--muted);font-weight:600}
+.dist .row{grid-template-columns:34px 1fr 52px}
+.dist .t i{background:linear-gradient(90deg,var(--c),#fff3)}
+.note{font-size:12.5px;color:var(--muted)}
+.warn{color:var(--warn)}
+.donut{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.donut .ring{width:150px;height:150px;border-radius:50%;flex:none;position:relative}
+.donut .ring::after{content:"";position:absolute;inset:30px;border-radius:50%;background:var(--card)}
+.donut ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14px;flex:1;min-width:200px}
+.donut li{display:flex;align-items:center;gap:8px}
+.donut li i{width:11px;height:11px;border-radius:3px;flex:none}
+.donut li b{margin-left:auto;font-variant-numeric:tabular-nums}
+details{color:var(--muted);font-size:13px}
+details summary{cursor:pointer;color:var(--ink);font-weight:600}
+details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:520px){ .kpi b{font-size:24px} .row{grid-template-columns:minmax(70px,34%) 1fr auto} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+
+<!-- Đăng nhập -->
+<form class="login" id="login" hidden autocomplete="off">
+  <h1>Báo cáo XO Game</h1>
+  <p class="note">Nhập mật khẩu xem báo cáo.</p>
+  <input type="password" id="pw" placeholder="Mật khẩu" autocomplete="current-password" aria-label="Mật khẩu" required>
+  <div class="err" id="loginErr" role="alert"></div>
+  <button class="go" type="submit">Xem báo cáo</button>
+</form>
+
+<main id="app" hidden>
+  <header class="top">
+    <div>
+      <h1>Báo cáo XO Game</h1>
+      <p class="sub"><span class="dot" id="dot"></span><span id="stamp">Đang tải…</span></p>
+    </div>
+    <div class="bar" role="group" aria-label="Khoảng thời gian">
+      <button class="chip" data-r="all" aria-pressed="true">Tất cả</button>
+      <button class="chip" data-r="30" aria-pressed="false">30 ngày</button>
+      <button class="chip" data-r="7" aria-pressed="false">7 ngày</button>
+      <button class="chip" data-r="0" aria-pressed="false">Hôm nay</button>
+      <label class="note" style="display:flex;align-items:center;gap:6px">Từ ngày <input type="date" id="tu"></label>
+      <button class="chip ghost" id="refresh">Làm mới</button>
+      <button class="chip ghost" id="logout">Thoát</button>
+    </div>
+  </header>
+
+  <div class="banner" id="demoBanner" hidden>DỮ LIỆU MẪU, không phải số thật. Dùng để xem bố cục.</div>
+  <div class="banner" id="netBanner" hidden></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section>
+    <h2>1. Bao nhiêu người vào game?</h2>
+    <p class="q">Mỗi lần mở link hoặc quét mã là một lượt vào. "Người" là một trình duyệt trên một thiết bị.</p>
+    <div class="grid2">
+      <div class="card"><h3>Người vào game theo ngày (30 ngày gần nhất)</h3><div class="chart" id="chDay"></div><div class="legend" id="lgDay"></div></div>
+      <div class="card"><h3>24 giờ gần nhất (giờ Việt Nam)</h3><div class="chart" id="chHour"></div><div class="legend" id="lgHour"></div></div>
+      <div class="card"><h3>Vào từ đâu</h3><div class="rows wide" id="srcRows"></div><p class="note" id="srcNote"></p></div>
+      <div class="card"><h3>Thiết bị</h3><div class="rows" id="devRows"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Ai chơi nhiều nhất?</h2>
+    <p class="q">Giới tính và độ tuổi của những người đã trả lời khảo sát.</p>
+    <div class="card">
+      <div class="insight" id="mxInsight"></div>
+      <div style="overflow-x:auto"><table class="mx" id="mx"></table></div>
+      <p class="note" id="mxNote"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Khách chấm điểm Tayo X và Tayo O thế nào?</h2>
+    <p class="q">Thang 5 điểm, từ 😖 đến 🤩. Người chọn "Chưa thử" không tính vào điểm.</p>
+    <div class="grid2" id="rates"></div>
+    <div class="card"><h3>Điểm trung bình theo nhóm tuổi</h3><div style="overflow-x:auto"><table class="mx" id="ageRate"></table></div></div>
+  </section>
+
+  <section>
+    <h2>4. Người chơi có ở lại và quay lại không?</h2>
+    <p class="q">Số người chơi, thời gian trong game và tỉ lệ quay lại.</p>
+    <div class="kpis" id="kpis2"></div>
+    <details><summary>Cách tính các con số này</summary><ul>
+      <li><b>Người chơi:</b> người đã chơi ít nhất 1 ván.</li>
+      <li><b>Thời gian trong game:</b> thời gian trang game được mở và đang hiện trên màn hình, mỗi lượt vào tính một lần. Con số đo được ở lúc người chơi rời hoặc chuyển ứng dụng, nên người tắt đột ngột có thể thiếu.</li>
+      <li><b>Quay lại hôm sau:</b> trong những người đã vào game từ hôm qua trở về trước, bao nhiêu người vào lại đúng ngày hôm sau ngày đầu tiên.</li>
+      <li><b>Quay lại trong 7 ngày:</b> tương tự, nhưng tính các người đã vào từ 7 ngày trước, và quay lại ít nhất 1 lần trong 7 ngày sau ngày đầu.</li>
+      <li>Một người dùng 2 trình duyệt hoặc xóa dữ liệu trình duyệt sẽ bị đếm thành 2 người.</li>
+    </ul></details>
+  </section>
+
+  <section>
+    <h2>5. Teaser: xem hết hay bỏ qua?</h2>
+    <p class="q">Cách mọi người đi qua màn mở đầu 15 giây, và số người vào bằng link mời của bạn bè.</p>
+    <div class="card"><div class="donut"><div class="ring" id="ring"></div><ul id="teaserList"></ul></div><p class="note" id="teaserNote"></p></div>
+  </section>
+
+  <section>
+    <h2>Thêm: cân bằng thắng thua và cuộc chiến X vs O</h2>
+    <div class="grid2">
+      <div class="card"><h3>Tỉ lệ người thắng máy theo mức độ</h3><div class="rows" id="lvRows"></div><p class="note">Vùng vàng là mục tiêu: Dễ 65–75%, Vừa 45–55%, Khó 20–30%.</p></div>
+      <div class="card"><h3>Cuộc chiến X vs O</h3><div class="rows" id="teamRows"></div><p class="note" id="teamNote"></p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* Cấu hình kết nối. Khóa này là khóa công khai, cùng khóa trong game. */
+const SB = { url: 'https://zcqcigmmbmuoxhsfwuyb.supabase.co', key: 'sb_publishable_XPl3VOgRv3YwbeHHntNOoA_t7x4AXTS' };
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);       // chỉ khi chạy thử trên máy mới được đổi địa chỉ
+if (LOCAL){ const a = new URLSearchParams(location.search).get('api'); if (a) SB.url = a; }
+const DEMO = !!window.XO_DEMO || location.hash === '#demo';
+const REFRESH_MS = 30000;
+const $ = id => document.getElementById(id);
+const nf = n => (n === null || n === undefined) ? '–' : Number(n).toLocaleString('vi-VN');
+const pct = (a, b, d = 0) => b > 0 ? (100 * a / b).toFixed(d).replace('.', ',') + '%' : '–';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dur = s => { if (s === null || s === undefined) return '–'; s = Math.round(s); const m = Math.floor(s / 60); return m ? `${m} phút ${String(s % 60).padStart(2, '0')} giây` : `${s} giây`; };
+const vnToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+let range = 'all', timer = 0, busy = false, lastOk = 0;
+
+/* ---------- gọi máy chủ ---------- */
+function getTu(){
+  const manual = $('tu').value; if (manual) return manual;
+  const t = vnToday();
+  return range === 'all' ? null : range === '0' ? t : addDays(t, -(Number(range) - 1));
+}
+async function fetchReport(){
+  if (DEMO) return demoData();
+  const r = await fetch(SB.url + '/rest/v1/rpc/bao_cao', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SB.key, Authorization: 'Bearer ' + SB.key },
+    body: JSON.stringify({ mat_khau: sessionStorage.getItem('xo_bc_pw') || '', tu: getTu() }) });
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+async function load(manual){
+  if (busy) return; busy = true; clearTimeout(timer);
+  try {
+    const d = await fetchReport();
+    if (d.loi){ handleErr(d.loi); return; }
+    $('netBanner').hidden = true; $('dot').classList.remove('off'); lastOk = Date.now(); render(d);
+    $('stamp').textContent = 'Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN') + ' · tự làm mới mỗi 30 giây';
+  } catch (e){
+    $('netBanner').hidden = false; $('netBanner').textContent = 'Không kết nối được máy chủ. Đang giữ số liệu lần trước' + (lastOk ? ' (lúc ' + new Date(lastOk).toLocaleTimeString('vi-VN') + ')' : '') + ' và sẽ thử lại.';
+    $('dot').classList.add('off');
+  } finally { busy = false; if (!document.hidden) timer = setTimeout(load, REFRESH_MS); }
+}
+function handleErr(loi){
+  sessionStorage.removeItem('xo_bc_pw'); showLogin();
+  $('loginErr').textContent = loi === 'sai_mat_khau' ? 'Mật khẩu chưa đúng.' : loi === 'khoa' ? 'Nhập sai nhiều lần. Thử lại sau 15 phút.' : 'Chưa đặt mật khẩu. Hãy chạy lệnh đặt mật khẩu trong Supabase (xem cuối file tools/supabase.sql).';
+}
+function showLogin(){ $('app').hidden = true; $('login').hidden = false; clearTimeout(timer); $('pw').focus(); }
+function showApp(){ $('login').hidden = true; $('app').hidden = false; $('demoBanner').hidden = !DEMO; }
+
+/* ---------- vẽ biểu đồ ---------- */
+function niceMax(v){ if (v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= v) || v; }
+function lineChart(el, labels, series){
+  const W = 640, H = 230, L = 38, R = 10, T = 12, B = 30, n = labels.length;
+  const max = niceMax(Math.max(1, ...series.flatMap(s => s.values)));
+  const X = i => n === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (1 - v / max);
+  let g = '';
+  for (let k = 0; k <= 4; k++){ const v = max * k / 4, y = Y(v); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#232f68" stroke-width="1"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" fill="#9db0de" font-size="11">${nf(Math.round(v))}</text>`; }
+  const step = Math.max(1, Math.ceil(n / 7));
+  labels.forEach((lb, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" fill="#9db0de" font-size="11">${esc(lb)}</text>`; });
+  series.forEach((s, si) => {
+    const pts = s.values.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    if (si === 0) g += `<polygon points="${X(0)},${Y(0)} ${pts} ${X(n - 1)},${Y(0)}" fill="${s.color}" opacity=".16"/>`;
+    g += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    s.values.forEach((v, i) => { g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${n > 40 ? 2 : 3.5}" fill="${s.color}"><title>${esc(labels[i])} · ${esc(s.name)}: ${nf(v)}</title></circle>`; });
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ đường">${g}</svg>`;
+}
+function columns(el, labels, values, color){
+  const W = 640, H = 200, L = 38, R = 6, T = 10, B = 30, n = labels.length, max = niceMax(Math.max(1, ...values)), bw = (W - L - R) / n;
+  let g = '';
+  for (let k = 0; k <= 4; k++){ const v = max * k / 4, y = T + (H - T - B) * (1 - v / max); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#232f68"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" fill="#9db0de" font-size="11">${nf(Math.round(v))}</text>`; }
+  values.forEach((v, i) => { const h = (H - T - B) * v / max, x = L + bw * i + 2; g += `<rect x="${x}" y="${H - B - h}" width="${Math.max(2, bw - 4)}" height="${h}" rx="3" fill="${color}"><title>${esc(labels[i])}: ${nf(v)}</title></rect>`; });
+  labels.forEach((lb, i) => { if (i % 4 === 0 || i === n - 1) g += `<text x="${L + bw * i + bw / 2}" y="${H - 8}" text-anchor="middle" fill="#9db0de" font-size="11">${esc(lb.slice(-3))}</text>`; });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ cột">${g}</svg>`;
+}
+function rowsHtml(items, max, fmt){
+  max = max || Math.max(1, ...items.map(i => i.v));
+  return items.length ? items.map(i => `<div class="row"><span class="l" title="${esc(i.l)}">${esc(i.l)}</span><span class="t"><i style="width:${Math.max(2, 100 * i.v / max)}%${i.c ? `;background:${i.c}` : ''}"></i>${i.band ? `<em style="left:${i.band[0]}%;width:${i.band[1] - i.band[0]}%"></em>` : ''}</span><span class="v">${fmt ? fmt(i) : nf(i.v)}</span></div>`).join('') : '<p class="note">Chưa có số liệu.</p>';
+}
+
+/* ---------- đổ số liệu ---------- */
+const AGE_ORDER = ['6-9', '10-14', '15-18', '19-22', '22+'], AGE_LABEL = { '6-9': '6 – 9 tuổi', '10-14': '10 – 14 tuổi', '15-18': '15 – 18 tuổi', '19-22': '19 – 22 tuổi', '22+': 'Trên 22 tuổi', '?': 'Không rõ' };
+const ageLabel = a => AGE_LABEL[a] || a;
+const ageSort = (a, b) => { const ia = AGE_ORDER.indexOf(a), ib = AGE_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); };
+const srcLabel = s => /^qr/.test(s) ? 'Quét mã QR' + (/^qr-?[xo]$/i.test(s) ? ' · gói ' + s.slice(-1).toUpperCase() : s === 'qr' ? '' : ' (' + s.replace(/^qr-?/, '') + ')') : s === 'direct' ? 'Mở trực tiếp (không rõ nguồn)' : s;
+const MODE = { may_easy: 'Máy Dễ', may_medium: 'Máy Vừa', may_hard: 'Máy Khó' }, TARGET = { may_easy: [65, 75], may_medium: [45, 55], may_hard: [20, 30] };
+
+function render(d){
+  const t = d.tong || {}, q = d.quay_lai || {};
+  $('kpis').innerHTML = [
+    [nf(t.nguoi_vao), 'Người vào game', `${nf(t.luot_vao)} lượt vào · ${nf(t.nguoi_moi)} người mới`],
+    [nf(t.nguoi_choi), 'Người chơi (≥1 ván)', t.nguoi_vao ? pct(t.nguoi_choi, t.nguoi_vao) + ' người vào có chơi' : ''],
+    [nf(t.so_van), 'Số ván đã chơi', t.tb_van_moi_nguoi ? `TB ${String(t.tb_van_moi_nguoi).replace('.', ',')} ván mỗi người` : ''],
+    [nf(t.tra_loi_khao_sat), 'Người trả lời khảo sát', t.nguoi_choi ? pct(t.tra_loi_khao_sat, t.nguoi_choi) + ' người chơi' : '']
+  ].map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><small>${k[2]}</small></div>`).join('');
+
+  // 1. vào game
+  const days = d.ngay || [];
+  lineChart($('chDay'), days.map(x => x.ngay.slice(5).replace('-', '/')), [{ name: 'Người vào', color: '#2f9bff', values: days.map(x => x.nguoi_vao) }, { name: 'Người chơi', color: '#ffd42e', values: days.map(x => x.nguoi_choi) }]);
+  $('lgDay').innerHTML = '<span><i style="background:#2f9bff"></i>Người vào game</span><span><i style="background:#ffd42e"></i>Người chơi ván</span>';
+  const hrs = d.gio || [];
+  columns($('chHour'), hrs.map(x => x.gio), hrs.map(x => x.nguoi_vao), '#2f9bff');
+  $('lgHour').innerHTML = `<span><i style="background:#2f9bff"></i>Người vào game mỗi giờ · giờ qua: ${nf((hrs[hrs.length - 1] || {}).nguoi_vao || 0)} người</span>`;
+  const sr = d.nguon || [], srMax = Math.max(1, ...sr.map(x => x.nguoi));
+  $('srcRows').innerHTML = rowsHtml(sr.map(x => ({ l: srcLabel(x.nguon), v: x.nguoi, c: /^qr/.test(x.nguon) ? 'linear-gradient(90deg,#ff8a1e,#ffd42e)' : '' })), srMax, i => `${nf(i.v)} người`);
+  const qrN = sr.filter(x => /^qr/.test(x.nguon)).reduce((a, x) => a + x.nguoi, 0);
+  $('srcNote').textContent = qrN ? `Quét mã QR: ${nf(qrN)} người.` : 'Chưa thấy nguồn "Quét mã QR". Muốn đếm riêng số người quét mã, thêm ?src=qr vào cuối đường dẫn trong mã QR (ví dụ ?src=qr-x và ?src=qr-o cho từng gói). Hiện mọi lượt mở link không kèm nguồn được tính là "Mở trực tiếp".';
+  $('devRows').innerHTML = rowsHtml((d.thiet_bi || []).map(x => ({ l: x.thiet_bi === 'mobile' ? 'Điện thoại' : x.thiet_bi === 'desktop' ? 'Máy tính' : 'Khác', v: x.nguoi })), 0, i => `${nf(i.v)} người`);
+
+  // 2. ma trận
+  const mt = d.ma_tran || [], genders = [...new Set(mt.map(x => x.gioi))].sort((a, b) => (a === 'Nam' ? -2 : a === 'Nữ' ? -1 : 0) - (b === 'Nam' ? -2 : b === 'Nữ' ? -1 : 0) || a.localeCompare(b));
+  const ages = [...new Set([...AGE_ORDER, ...mt.map(x => x.tuoi)])].filter(a => mt.some(x => x.tuoi === a)).sort(ageSort);
+  const cell = (a, g) => (mt.find(x => x.tuoi === a && x.gioi === g) || { n: 0 }).n, total = mt.reduce((s, x) => s + x.n, 0), mx = Math.max(1, ...mt.map(x => x.n));
+  let top = null; mt.forEach(x => { if (!top || x.n > top.n) top = x; });
+  $('mx').innerHTML = total ? `<tr><th class="l">Độ tuổi</th>${genders.map(g => `<th>${esc(g)}</th>`).join('')}<th>Tổng</th></tr>` + ages.map(a => {
+    const rt = genders.reduce((s, g) => s + cell(a, g), 0);
+    return `<tr><th class="l">${esc(ageLabel(a))}</th>${genders.map(g => { const n = cell(a, g); const isTop = top && top.tuoi === a && top.gioi === g && n > 0; return `<td class="${isTop ? 'top' : ''}" style="${n ? `background:rgba(47,155,255,${(.12 + .7 * n / mx).toFixed(2)})` : ''}"><b>${nf(n)}</b><span>${pct(n, total)}</span></td>`; }).join('')}<td class="tot"><b>${nf(rt)}</b><span>${pct(rt, total)}</span></td></tr>`;
+  }).join('') + `<tr><th class="l">Tổng</th>${genders.map(g => { const gt = ages.reduce((s, a) => s + cell(a, g), 0); return `<td class="tot"><b>${nf(gt)}</b><span>${pct(gt, total)}</span></td>`; }).join('')}<td class="tot"><b>${nf(total)}</b></td></tr>` : '';
+  $('mxInsight').textContent = total && top ? `Nhóm đông nhất: ${top.gioi} · ${ageLabel(top.tuoi)}, ${nf(top.n)} người (${pct(top.n, total)} số người trả lời).` : 'Chưa có ai trả lời khảo sát.';
+  const small = total < 30;
+  $('mxNote').innerHTML = `Dựa trên ${nf(total)} người trả lời khảo sát${(d.tong || {}).nguoi_choi ? ` (${pct(total, d.tong.nguoi_choi)} số người chơi)` : ''}. Người chưa trả lời không có trong bảng.${small ? ' <span class="warn">Mẫu còn ít (dưới 30) nên chưa đáng tin để kết luận.</span>' : ''}`;
+
+  // 3. điểm
+  const dg = d.diem || {}, EMO = ['😖', '😕', '😐', '😋', '🤩'];
+  $('rates').innerHTML = [['x', 'Tayo X', 'vị tảo ngọt', '#2f9bff'], ['o', 'Tayo O', 'vị phô mai', '#ff8a1e']].map(([k, name, vi, col]) => {
+    const r = dg[k] || { n: 0, chua_thu: 0, phan_bo: [0, 0, 0, 0, 0] }, mxv = Math.max(1, ...r.phan_bo), tot = r.n + r.chua_thu;
+    return `<div class="card"><h3>${name} · ${vi}</h3><div class="rate ${k}"><div class="big">${r.tb !== null && r.tb !== undefined ? String(r.tb).replace('.', ',') : '–'}<small> / 5</small></div><div class="note">${nf(r.n)} người chấm · ${nf(r.chua_thu)} người chưa thử${tot ? ` (${pct(r.chua_thu, tot)})` : ''}</div></div>
+      <div class="rows dist" style="--c:${col}">${r.phan_bo.map((v, i) => `<div class="row"><span class="l">${EMO[i]} ${i + 1}</span><span class="t"><i style="width:${r.n ? Math.max(v ? 2 : 0, 100 * v / mxv) : 0}%"></i></span><span class="v">${nf(v)}</span></div>`).join('')}</div></div>`;
+  }).join('');
+  const at = (d.diem_theo_tuoi || []).slice().sort((a, b) => ageSort(a.tuoi, b.tuoi));
+  $('ageRate').innerHTML = at.length ? `<tr><th class="l">Độ tuổi</th><th>Số người</th><th>Tayo X</th><th>Tayo O</th></tr>` + at.map(x => `<tr><th class="l">${esc(ageLabel(x.tuoi))}</th><td class="tot"><b>${nf(x.n)}</b></td><td style="background:rgba(47,155,255,.18)"><b>${x.tb_x === null ? '–' : String(x.tb_x).replace('.', ',')}</b></td><td style="background:rgba(255,138,30,.18)"><b>${x.tb_o === null ? '–' : String(x.tb_o).replace('.', ',')}</b></td></tr>`).join('') : '';
+
+  // 4. gắn bó
+  const sample = n => n < 30 ? ' · mẫu ít' : '';
+  $('kpis2').innerHTML = [
+    [nf(t.nguoi_choi), 'Người chơi', `${nf(t.nguoi_choi_tu_3_van)} người chơi từ 3 ván trở lên`],
+    [dur(t.tb_phien_giay), 'Thời gian TB mỗi lượt vào', t.so_phien_do_duoc ? `đo được ${nf(t.so_phien_do_duoc)} lượt · trung vị ${dur(t.trung_vi_phien_giay)}` : 'chưa đo được'],
+    [dur(t.tb_giay_choi_moi_nguoi), 'Thời gian chơi ván TB mỗi người', 'cộng tất cả các ván của một người'],
+    [pct(q.d1, q.d1_mau), 'Quay lại hôm sau', `${nf(q.d1)}/${nf(q.d1_mau)} người${sample(q.d1_mau || 0)}`],
+    [pct(q.d7, q.d7_mau), 'Quay lại trong 7 ngày', `${nf(q.d7)}/${nf(q.d7_mau)} người${sample(q.d7_mau || 0)}`],
+    [pct(q.nhieu_ngay, q.tong_nguoi), 'Đã vào từ 2 ngày khác nhau', `${nf(q.nhieu_ngay)}/${nf(q.tong_nguoi)} người`]
+  ].map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><small>${k[2]}</small></div>`).join('');
+
+  // 5. teaser
+  const tz = d.teaser || {}, parts = [['Xem hết teaser', tz.xem_het, '#3ddc97'], ['Bấm bỏ qua', tz.bo_qua, '#ffb020'], ['Vào bằng link mời của bạn bè', tz.link_moi, '#2f9bff'], ['Rời trang giữa chừng', tz.roi_giua_chung, '#8a93c4']];
+  const ts = parts.reduce((s, p) => s + (p[1] || 0), 0); let acc = 0;
+  $('ring').style.background = ts ? `conic-gradient(${parts.map(p => { const a = acc / ts * 360; acc += p[1] || 0; return `${p[2]} ${a}deg ${acc / ts * 360}deg`; }).join(',')})` : '#141d4a';
+  $('teaserList').innerHTML = parts.map(p => `<li><i style="background:${p[2]}"></i>${p[0]}<b>${nf(p[1])} · ${pct(p[1], ts)}</b></li>`).join('');
+  $('teaserNote').textContent = ts ? `Tổng ${nf(ts)} lượt vào game. "Rời trang giữa chừng" là lượt mở trang nhưng đóng trước khi kết thúc teaser, nên chưa được tính là xem hết hay bỏ qua.` : 'Chưa có số liệu.';
+
+  // thêm
+  $('lvRows').innerHTML = rowsHtml((d.muc_do || []).slice().sort((a, b) => Object.keys(MODE).indexOf(a.muc) - Object.keys(MODE).indexOf(b.muc)).map(x => ({ l: `${MODE[x.muc] || x.muc} · ${nf(x.van)} ván`, v: x.van ? 100 * x.thang / x.van : 0, band: TARGET[x.muc], _t: x })), 100, i => pct(i._t.thang, i._t.van));
+  const ph = (d.phe || []).slice().sort((a, b) => a.phe.localeCompare(b.phe) * -1), tw = ph.reduce((s, x) => s + x.thang, 0);
+  $('teamRows').innerHTML = rowsHtml(ph.map(x => ({ l: `Phe ${x.phe} · ${nf(x.nguoi)} người`, v: x.thang, c: x.phe === 'X' ? 'linear-gradient(90deg,#1f7fe0,#7fd0ff)' : 'linear-gradient(90deg,#e2540f,#ffb02e)', _t: x })), 0, i => `${nf(i._t.thang)} trận thắng`);
+  $('teamNote').textContent = tw ? `Phe X ${pct((ph.find(x => x.phe === 'X') || { thang: 0 }).thang, tw)} · Phe O ${pct((ph.find(x => x.phe === 'O') || { thang: 0 }).thang, tw)} tổng số trận thắng.` : '';
+}
+
+/* ---------- dữ liệu mẫu để xem bố cục (mở bằng #demo) ---------- */
+function demoData(){
+  const today = vnToday(), days = [], hrs = []; let seed = 5; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 29; i >= 0; i--){ const v = Math.round(40 + 140 * Math.exp(-i / 9) * (0.7 + rnd() * .6) + (i < 4 ? 60 : 0)); days.push({ ngay: addDays(today, -i), nguoi_vao: v, nguoi_choi: Math.round(v * .72), so_van: Math.round(v * 2.4) }); }
+  for (let h = 23; h >= 0; h--){ const hh = (new Date().getHours() - h + 24) % 24; hrs.push({ gio: `${String(hh).padStart(2, '0')}h`, nguoi_vao: Math.round(2 + 40 * Math.max(0, Math.sin((hh - 7) / 16 * Math.PI)) * (0.6 + rnd() * .5)), so_van: 0 }); }
+  const ages = ['6-9', '10-14', '15-18', '19-22', '22+'], w = { '6-9': [4, 5], '10-14': [26, 31], '15-18': [58, 74], '19-22': [41, 52], '22+': [18, 23] }, mt = [];
+  ages.forEach(a => { mt.push({ tuoi: a, gioi: 'Nam', n: w[a][0] }); mt.push({ tuoi: a, gioi: 'Nữ', n: w[a][1] }); });
+  return { cap_nhat: new Date().toISOString(), hom_nay: today,
+    tong: { luot_vao: 3140, nguoi_vao: 1876, nguoi_moi: 1650, luot_quay_lai: 410, nguoi_choi: 1352, so_van: 5120, tra_loi_khao_sat: 335, tb_phien_giay: 214, trung_vi_phien_giay: 150, so_phien_do_duoc: 2410, tb_giay_choi_moi_nguoi: 262, tb_van_moi_nguoi: 3.8, nguoi_choi_tu_3_van: 702 },
+    ngay: days, gio: hrs, nguon: [{ nguon: 'qr-x', nguoi: 702, luot: 800 }, { nguon: 'qr-o', nguoi: 611, luot: 700 }, { nguon: 'l.facebook.com', nguoi: 215, luot: 260 }, { nguon: 'zalo.me', nguoi: 138, luot: 170 }, { nguon: 'direct', nguoi: 210, luot: 250 }],
+    thiet_bi: [{ thiet_bi: 'mobile', nguoi: 1620 }, { thiet_bi: 'desktop', nguoi: 256 }],
+    teaser: { xem_het: 1210, bo_qua: 980, link_moi: 190, roi_giua_chung: 420, phien_vao: 2800 },
+    ma_tran: mt, diem: { x: { n: 262, chua_thu: 73, tb: 4.12, phan_bo: [8, 17, 42, 88, 107] }, o: { n: 241, chua_thu: 94, tb: 3.94, phan_bo: [10, 21, 49, 90, 71] } },
+    diem_theo_tuoi: ages.map((a, i) => ({ tuoi: a, n: w[a][0] + w[a][1], tb_x: [4.4, 4.3, 4.1, 4, 3.9][i], tb_o: [4.2, 4.1, 3.9, 3.9, 3.8][i] })),
+    quay_lai: { tong_nguoi: 1876, nhieu_ngay: 402, d1_mau: 1500, d1: 330, d7_mau: 900, d7: 238 },
+    muc_do: [{ muc: 'may_easy', van: 1400, thang: 980 }, { muc: 'may_medium', van: 2100, thang: 1050 }, { muc: 'may_hard', van: 900, thang: 220 }],
+    san_ban: [], phe: [{ phe: 'O', nguoi: 690, van: 2300, thang: 1180 }, { phe: 'X', nguoi: 662, van: 2250, thang: 1110 }] };
+}
+
+/* ---------- gắn sự kiện ---------- */
+document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { range = b.dataset.r; $('tu').value = ''; document.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); load(); });
+$('tu').onchange = () => { document.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', 'false')); load(); };
+$('refresh').onclick = () => load(true);
+$('logout').onclick = () => { sessionStorage.removeItem('xo_bc_pw'); showLogin(); };
+$('login').onsubmit = e => { e.preventDefault(); $('loginErr').textContent = ''; sessionStorage.setItem('xo_bc_pw', $('pw').value); $('pw').value = ''; showApp(); load(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) load(); else clearTimeout(timer); });
+
+if (DEMO || sessionStorage.getItem('xo_bc_pw')){ showApp(); load(); } else showLogin();
+</script>
+</body>
+</html>

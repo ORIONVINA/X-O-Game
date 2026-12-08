@@ -50,15 +50,17 @@ const today = () => new Date().toLocaleDateString('sv');
 const Store = {
   p: null,
   load(){
-    let p = {};
-    try { p = JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {}; } catch {}
+    let p = {}, raw = null;
+    try { raw = localStorage.getItem(CONFIG.storageKey); p = JSON.parse(raw) || {}; } catch {}
+    this.isNew = !raw;                       // chưa có hồ sơ trên máy này: lượt vào đầu tiên
+    this.sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);        // mã của riêng lượt vào này
     this.p = Object.assign({ uid: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), team: null, points: 0,
       streak: 0, lastDay: '', plays: 0, wins: 0, survey: '', sound: true, src: '', minor: false, queue: [] }, p);
-    if (!this.p.src){
-      const q = new URLSearchParams(location.search);
-      let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch {}
-      this.p.src = q.get('utm_source') || q.get('src') || ref || 'direct';
-    }
+    // nguồn của CHÍNH lượt vào này: ?src=... hoặc ?utm_source=... trên link, không có thì trang giới thiệu, không có nữa là direct
+    const q = new URLSearchParams(location.search);
+    let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch {}
+    if (ref === location.hostname) ref = '';
+    this.p.src = (q.get('src') || q.get('utm_source') || ref || 'direct').toLowerCase().slice(0, 60);
     this.save();
   },
   save(){ try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(this.p)); } catch {} }
@@ -71,7 +73,7 @@ const Track = {
     const p = Store.p;
     const row = Object.assign({ ts: new Date().toISOString(), event,
       rid: (p.uid || 'x') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),   // mã riêng từng dòng: gửi lại không bị lưu trùng
-      uid: anonymous ? '' : p.uid, src: p.src, team: p.team || '',
+      uid: anonymous ? '' : p.uid, sid: anonymous ? '' : Store.sid, src: p.src, team: p.team || '',
       device: /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : 'desktop' }, data);
     p.queue.push(row); if (p.queue.length > 300) p.queue.shift();
     Store.save(); this.flush();
@@ -93,6 +95,23 @@ const Track = {
       body: JSON.stringify({ rows: batch }) })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(v => done(v === 'ok'), () => done(false));
+  }
+};
+
+/* 3b. Presence – ghi lượt vào game và thời gian đang mở trang (chỉ tính lúc trang hiện trên màn hình) */
+const Presence = {
+  vis: 0, since: 0, sent: 0,
+  total(){ return Math.round((this.vis + (this.since ? performance.now() - this.since : 0)) / 1000); },
+  flush(){ const s = this.total(); if (s > 0 && s !== this.sent){ this.sent = s; Track.send('phien', { seconds: s }); } },
+  start(){
+    Track.send('vao_game', { role: Store.isNew ? 'moi' : 'quay_lai' });
+    this.since = document.hidden ? 0 : performance.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden){ if (this.since) this.vis += performance.now() - this.since; this.since = 0; this.flush(); }
+      else this.since = performance.now();
+    });
+    addEventListener('pagehide', () => this.flush());
+    [60, 180, 600].forEach(sec => setTimeout(() => { if (!document.hidden) this.flush(); }, sec * 1000));   // phòng khi trình duyệt tắt đột ngột
   }
 };
 
@@ -990,7 +1009,7 @@ function wire(){
 }
 
 /* Khởi động */
-Store.load(); Sfx.setup(); Fx.init(); wire(); Intro.wire(); Perf.watch(2500); UI.home(); Track.flush(); Board.show();
+Store.load(); Sfx.setup(); Fx.init(); wire(); Intro.wire(); Perf.watch(2500); UI.home(); Track.flush(); Board.show(); Presence.start();
 (() => {  // vào bằng link mời: ?room=ABCD
   const q = new URLSearchParams(location.search), room = q.get('room');
   if (!room) return;

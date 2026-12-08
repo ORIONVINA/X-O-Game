@@ -59,3 +59,11 @@ group by mode, size, arena order by mode, size;
 - Màn hình thắng/thua chỉ dùng chuyển động nhẹ (hình đã vẽ sẵn quầng sáng `assets/fx-*.webp`), và tự tạm dừng các hoạt cảnh khác khi đang chạy.
 - Máy chạy dưới khoảng 40 khung hình/giây sẽ tự bật chế độ nhẹ (bỏ pháo giấy, vòng sáng, nền nhấp nháy).
 - Bàn cờ tự to theo màn hình. Máy tính bảng nằm ngang chia 2 cột: thanh điều khiển bên trái, bàn cờ chiếm cả chiều cao bên phải.
+
+## Trang báo cáo
+- Địa chỉ: `<link game>/bao-cao/` (ví dụ `https://orionvina.github.io/X-O-Game/bao-cao/`). Nhập mật khẩu là xem được, số liệu tự làm mới mỗi 30 giây. Mở thêm `#demo` ở cuối địa chỉ để xem bố cục bằng số mẫu.
+- Mật khẩu đặt trong Supabase (SQL Editor): xem đoạn "ĐẶT MẬT KHẨU" ở cuối `tools/supabase.sql`. Đổi mật khẩu thì chạy lại lệnh đó.
+- Trang chỉ nhận số tổng hợp, không có dữ liệu từng người. Nhập sai mật khẩu 30 lần trong 15 phút thì trang bị khóa 15 phút.
+- Mỗi lần đổi `tools/supabase.sql`, dán lại toàn bộ file vào SQL Editor và bấm Run (chạy lại nhiều lần không mất data).
+- Đếm nguồn vào: thêm `?src=qr-x` (gói X) hoặc `?src=qr-o` (gói O) vào cuối đường dẫn trong mã QR. Link không kèm nguồn được tính là "Mở trực tiếp".
+- Game ghi thêm hai loại sự kiện cho báo cáo: `vao_game` (mỗi lần mở trang, đánh dấu người mới hay quay lại, kèm nguồn) và `phien` (số giây trang được mở và đang hiện trên màn hình).
