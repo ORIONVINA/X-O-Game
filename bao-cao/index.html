@@ -39,6 +39,7 @@ input[type=password]{background:var(--card);border:1.5px solid var(--line);borde
 .banner{border:1.5px solid var(--warn);color:var(--warn);border-radius:12px;padding:9px 14px;font-weight:600;font-size:13px}
 .login{max-width:380px;margin:12vh auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
 .login .go{border:0;border-radius:12px;padding:12px;background:var(--gold);color:#2a1a00;font-weight:800;cursor:pointer;font-size:16px}
+.banner.info{border-color:var(--line);color:var(--muted);font-weight:400}
 .err{color:#ff7a7a;font-size:14px;min-height:20px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px}
@@ -123,6 +124,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
 
   <div class="banner" id="demoBanner" hidden>DỮ LIỆU MẪU, không phải số thật. Dùng để xem bố cục.</div>
   <div class="banner" id="netBanner" hidden></div>
+  <div class="banner info" id="histNote" hidden></div>
 
   <div class="kpis" id="kpis"></div>
 
@@ -273,12 +275,19 @@ const MODE = { may_easy: 'Máy Dễ', may_medium: 'Máy Vừa', may_hard: 'Máy 
 function render(d){
   const t = d.tong || {}, q = d.quay_lai || {};
   $('kpis').innerHTML = [
-    [nf(t.nguoi_vao), 'Người vào game', `${nf(t.luot_vao)} lượt vào · ${nf(t.nguoi_moi)} người mới`],
-    [nf(t.nguoi_choi), 'Người chơi (≥1 ván)', t.nguoi_vao ? pct(t.nguoi_choi, t.nguoi_vao) + ' người vào có chơi' : ''],
+    [nf(t.nguoi_vao), 'Người vào game', `${nf(t.luot_vao)} lượt mở trang đã ghi · ${nf(t.nguoi_moi)} người mới`],
+    [nf(t.nguoi_choi), 'Người chơi (≥1 ván)', t.nguoi_vao && t.nguoi_choi <= t.nguoi_vao ? pct(t.nguoi_choi, t.nguoi_vao) + ' người vào có chơi' : ''],
     [nf(t.so_van), 'Số ván đã chơi', t.tb_van_moi_nguoi ? `TB ${String(t.tb_van_moi_nguoi).replace('.', ',')} ván mỗi người` : ''],
     [nf(t.tra_loi_khao_sat), 'Người trả lời khảo sát', t.nguoi_choi ? pct(t.tra_loi_khao_sat, t.nguoi_choi) + ' người chơi' : '']
   ].map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><small>${k[2]}</small></div>`).join('');
 
+  // ghi chú về mốc bắt đầu ghi lượt mở trang
+  const vgFrom = d.vao_game_tu ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(d.vao_game_tu)) : null;
+  const vgShow = d.vao_game_tu !== undefined && (!vgFrom || !d.tu || d.tu < vgFrom);
+  $('histNote').hidden = !vgShow;
+  if (vgShow) $('histNote').textContent = vgFrom
+    ? `Game chỉ ghi lượt mở trang, nguồn vào, thiết bị và teaser từ ngày ${vgFrom.split('-').reverse().join('/')}. Trước ngày đó chỉ biết những người đã chơi ván hoặc trả lời khảo sát, nên các số về lượt vào và teaser ở khoảng trước đó còn thiếu. Muốn số liệu đầy đủ, chọn "Từ ngày" ${vgFrom.split('-').reverse().join('/')}.`
+    : 'Game chưa ghi nhận lượt mở trang nào. Các số về lượt vào, nguồn vào, thiết bị và teaser sẽ có sau khi bản game mới được mở.';
   // 1. vào game
   const days = d.ngay || [];
   lineChart($('chDay'), days.map(x => x.ngay.slice(5).replace('-', '/')), [{ name: 'Người vào', color: '#2f9bff', values: days.map(x => x.nguoi_vao) }, { name: 'Người chơi', color: '#ffd42e', values: days.map(x => x.nguoi_choi) }]);
@@ -349,7 +358,7 @@ function demoData(){
   ages.forEach(a => { mt.push({ tuoi: a, gioi: 'Nam', n: w[a][0] }); mt.push({ tuoi: a, gioi: 'Nữ', n: w[a][1] }); });
   return { cap_nhat: new Date().toISOString(), hom_nay: today,
     tong: { luot_vao: 3140, nguoi_vao: 1876, nguoi_moi: 1650, luot_quay_lai: 410, nguoi_choi: 1352, so_van: 5120, tra_loi_khao_sat: 335, tb_phien_giay: 214, trung_vi_phien_giay: 150, so_phien_do_duoc: 2410, tb_giay_choi_moi_nguoi: 262, tb_van_moi_nguoi: 3.8, nguoi_choi_tu_3_van: 702 },
-    ngay: days, gio: hrs, nguon: [{ nguon: 'qr-x', nguoi: 702, luot: 800 }, { nguon: 'qr-o', nguoi: 611, luot: 700 }, { nguon: 'l.facebook.com', nguoi: 215, luot: 260 }, { nguon: 'zalo.me', nguoi: 138, luot: 170 }, { nguon: 'direct', nguoi: 210, luot: 250 }],
+    vao_game_tu: new Date(Date.now() - 9 * 864e5).toISOString(), ngay: days, gio: hrs, nguon: [{ nguon: 'qr-x', nguoi: 702, luot: 800 }, { nguon: 'qr-o', nguoi: 611, luot: 700 }, { nguon: 'l.facebook.com', nguoi: 215, luot: 260 }, { nguon: 'zalo.me', nguoi: 138, luot: 170 }, { nguon: 'direct', nguoi: 210, luot: 250 }],
     thiet_bi: [{ thiet_bi: 'mobile', nguoi: 1620 }, { thiet_bi: 'desktop', nguoi: 256 }],
     teaser: { xem_het: 1210, bo_qua: 980, link_moi: 190, roi_giua_chung: 420, phien_vao: 2800 },
     ma_tran: mt, diem: { x: { n: 262, chua_thu: 73, tb: 4.12, phan_bo: [8, 17, 42, 88, 107] }, o: { n: 241, chua_thu: 94, tb: 3.94, phan_bo: [10, 21, 49, 90, 71] } },

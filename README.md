@@ -66,4 +66,5 @@ group by mode, size, arena order by mode, size;
 - Trang chỉ nhận số tổng hợp, không có dữ liệu từng người. Nhập sai mật khẩu 30 lần trong 15 phút thì trang bị khóa 15 phút.
 - Mỗi lần đổi `tools/supabase.sql`, dán lại toàn bộ file vào SQL Editor và bấm Run (chạy lại nhiều lần không mất data).
 - Đếm nguồn vào: thêm `?src=qr-x` (gói X) hoặc `?src=qr-o` (gói O) vào cuối đường dẫn trong mã QR. Link không kèm nguồn được tính là "Mở trực tiếp".
+- "Người vào game" gồm mọi người đã mở trang, đã chơi ván hoặc đã trả lời khảo sát (người chơi chắc chắn đã mở trang, kể cả khi bản game cũ chưa ghi lượt mở trang). Trang báo cáo có ghi chú về ngày game bắt đầu ghi lượt mở trang.
 - Game ghi thêm hai loại sự kiện cho báo cáo: `vao_game` (mỗi lần mở trang, đánh dấu người mới hay quay lại, kèm nguồn) và `phien` (số giây trang được mở và đang hiện trên màn hình).

@@ -132,6 +132,16 @@ begin
   return 'ok';
 end $$;
 
+-- Mọi dấu vết của một người: mở trang (chỉ có từ khi game ghi lượt vào), chơi ván, trả lời khảo sát.
+-- Người đã chơi hay trả lời khảo sát chắc chắn đã mở trang, nên được tính là đã vào game kể cả khi lúc đó game chưa ghi lượt mở trang.
+create or replace function public.da_thay_() returns table(uid text, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select uid, created_at from su_kien  where event = 'vao_game' and coalesce(uid,'') <> ''
+  union all select uid, created_at from van_dau   where coalesce(uid,'') <> ''
+  union all select uid, created_at from khao_sat  where coalesce(uid,'') <> ''
+$$;
+revoke all on function public.da_thay_() from public, anon, authenticated;
+
 -- tu: chỉ tính từ ngày này trở đi (giờ Việt Nam), để trống là tính từ đầu.
 create or replace function public.bao_cao(mat_khau text, tu date default null) returns json
 language plpgsql security definer set search_path = public as $$
@@ -160,8 +170,8 @@ begin
   -- 1. Tổng quan
   select json_build_object(
     'luot_vao',   (select count(*) from su_kien where event = 'vao_game' and created_at >= t0),
-    'nguoi_vao',  (select count(distinct uid) from su_kien where event = 'vao_game' and created_at >= t0 and coalesce(uid,'') <> ''),
-    'nguoi_moi',  (select count(distinct uid) from su_kien where event = 'vao_game' and role = 'moi' and created_at >= t0 and coalesce(uid,'') <> ''),
+    'nguoi_vao',  (select count(distinct uid) from public.da_thay_() where created_at >= t0),
+    'nguoi_moi',  (select count(*) from (select uid, min(created_at) as f from public.da_thay_() group by uid) x where f >= t0),   -- lần đầu thấy nằm trong khoảng đang xem
     'luot_quay_lai', (select count(*) from su_kien where event = 'vao_game' and role = 'quay_lai' and created_at >= t0),
     'nguoi_choi', (select count(distinct uid) from van_dau where created_at >= t0 and coalesce(uid,'') <> ''),
     'so_van',     (select count(*) from van_dau where created_at >= t0),
@@ -179,13 +189,15 @@ begin
   ) into j_tong;
 
   -- 2. Theo ngày (30 ngày gần nhất) và theo giờ (24 giờ gần nhất), giờ Việt Nam
+  with s as materialized (select (created_at at time zone tz)::date as d, count(distinct uid) as n from public.da_thay_() group by 1)
   select json_agg(json_build_object('ngay', to_char(g.d, 'YYYY-MM-DD'),
-      'nguoi_vao', (select count(distinct uid) from su_kien where event = 'vao_game' and (created_at at time zone tz)::date = g.d and coalesce(uid,'') <> ''),
+      'nguoi_vao', coalesce((select n from s where s.d = g.d), 0),
       'nguoi_choi', (select count(distinct uid) from van_dau where (created_at at time zone tz)::date = g.d and coalesce(uid,'') <> ''),
       'so_van', (select count(*) from van_dau where (created_at at time zone tz)::date = g.d)) order by g.d)
     into j_ngay from generate_series(d0, hom, interval '1 day') as g(d);
+  with sh as materialized (select date_trunc('hour', created_at at time zone tz) as hr, count(distinct uid) as n from public.da_thay_() group by 1)
   select json_agg(json_build_object('gio', to_char(h.t, 'DD/MM HH24"h"'),
-      'nguoi_vao', (select count(distinct uid) from su_kien where event = 'vao_game' and date_trunc('hour', created_at at time zone tz) = h.t and coalesce(uid,'') <> ''),
+      'nguoi_vao', coalesce((select n from sh where sh.hr = h.t), 0),
       'so_van', (select count(*) from van_dau where date_trunc('hour', created_at at time zone tz) = h.t)) order by h.t)
     into j_gio from generate_series(date_trunc('hour', now() at time zone tz) - interval '23 hours', date_trunc('hour', now() at time zone tz), interval '1 hour') as h(t);
 
@@ -226,9 +238,7 @@ begin
 
   -- 6. Quay lại: một "người" là một trình duyệt trên một thiết bị. Hoạt động = mở game hoặc chơi ván.
   with hd as (
-    select uid, (created_at at time zone tz)::date as d from van_dau where created_at >= t0 and coalesce(uid,'') <> ''
-    union
-    select uid, (created_at at time zone tz)::date from su_kien where event = 'vao_game' and created_at >= t0 and coalesce(uid,'') <> ''
+    select distinct uid, (created_at at time zone tz)::date as d from public.da_thay_() where created_at >= t0
   ), dau as (select uid, min(d) as f, count(distinct d) as so_ngay from hd group by uid)
   select json_build_object(
     'tong_nguoi', (select count(*) from dau),
@@ -247,7 +257,7 @@ begin
   select json_agg(x) into j_phe from (select team as phe, count(distinct uid) as nguoi, count(*) as van, count(*) filter (where result = 'win') as thang
     from van_dau where team in ('X','O') and created_at >= t0 group by team order by team) x;
 
-  select json_build_object('cap_nhat', now(), 'tu', tu, 'hom_nay', hom, 'tong', j_tong, 'ngay', coalesce(j_ngay, '[]'::json), 'gio', coalesce(j_gio, '[]'::json),
+  select json_build_object('cap_nhat', now(), 'tu', tu, 'vao_game_tu', (select min(created_at) from su_kien where event = 'vao_game'), 'hom_nay', hom, 'tong', j_tong, 'ngay', coalesce(j_ngay, '[]'::json), 'gio', coalesce(j_gio, '[]'::json),
     'nguon', coalesce(j_nguon, '[]'::json), 'thiet_bi', coalesce(j_thietbi, '[]'::json), 'teaser', j_teaser,
     'ma_tran', coalesce(j_matran, '[]'::json), 'diem', j_diem, 'diem_theo_tuoi', coalesce(j_tuoi, '[]'::json),
     'quay_lai', j_quay, 'muc_do', coalesce(j_mucdo, '[]'::json), 'san_ban', coalesce(j_sanban, '[]'::json), 'phe', coalesce(j_phe, '[]'::json)) into kq;
